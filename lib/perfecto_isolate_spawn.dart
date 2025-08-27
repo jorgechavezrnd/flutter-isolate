@@ -95,7 +95,7 @@ class _HomeState extends State<Home> {
         padding: EdgeInsets.all(10),
         child: Column(
           children: [
-            Row(children: [data(), boton()]),
+            Row(children: [data(), boton(), botonCancelar()]),
             animado(),
             listado(),
           ],
@@ -138,11 +138,33 @@ class _HomeState extends State<Home> {
 
   Widget boton() {
     return ElevatedButton(
-      onPressed: () {
-        inicio();
-      },
+      onPressed: estaCorriendo
+          ? null
+          : () {
+              inicio();
+            },
       child: Text('Inicio'),
     );
+  }
+
+  Widget botonCancelar() {
+    return ElevatedButton(
+      onPressed: !estaCorriendo
+          ? null
+          : () {
+              cancelar();
+            },
+      child: Text('Cancelar'),
+    );
+  }
+
+  void cancelar() {
+    isolate?.kill(priority: Isolate.immediate);
+    workerPort = null;
+    spanWorker();
+    setState(() {
+      estaCorriendo = false;
+    });
   }
 
   Widget animado() {
@@ -190,7 +212,7 @@ void isolateNumPerWorker(SendPort mainSendPort) {
         }
         p++;
       }
-      reply.send({'cmd': 'done'});
+      reply.send({'type': 'done'});
     }
   });
 }
